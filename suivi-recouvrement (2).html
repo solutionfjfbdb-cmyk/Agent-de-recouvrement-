@@ -1,0 +1,457 @@
+<style>
+  :root{
+    --ink:#1c2b22;
+    --paper:#f7f5ef;
+    --card:#ffffff;
+    --line:#dedacb;
+    --moss:#2f5a44;
+    --moss-light:#e7efe5;
+    --clay:#b5562f;
+    --clay-light:#f6e6dd;
+    --amber:#a87a1f;
+    --amber-light:#f7eed9;
+    --muted:#7c7a6e;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .app{
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding:0 0 3rem;
+    min-height:100vh;
+  }
+  .topbar{
+    background:var(--ink);
+    color:#f0efe7;
+    padding:1.1rem 1.5rem;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:.5rem;
+  }
+  .topbar h1{font-size:1.15rem;font-weight:700;margin:0;letter-spacing:.2px;}
+  .topbar .sub{font-size:.78rem;color:#c8c6ba;}
+  .tabs{
+    display:flex;
+    gap:0;
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:0 1.5rem;
+    overflow-x:auto;
+  }
+  .tab{
+    padding:.85rem 1.1rem;
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--muted);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+  }
+  .tab.active{color:var(--moss);border-bottom-color:var(--moss);}
+  .wrap{max-width:920px;margin:0 auto;padding:1.5rem;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1.4rem;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;}
+  .card .lbl{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+  .card .val{font-size:1.65rem;font-weight:700;margin-top:.25rem;}
+  .card.good{border-color:var(--moss);background:var(--moss-light);}
+  .card.warn{border-color:var(--clay);background:var(--clay-light);}
+
+  .progress-row{display:flex;align-items:center;gap:.7rem;margin-bottom:1.4rem;}
+  .progress-row .barlabel{font-size:.78rem;color:var(--muted);font-weight:700;min-width:120px;}
+  .bar{flex:1;height:10px;background:#e9e6da;border-radius:6px;overflow:hidden;}
+  .bar > div{height:100%;background:var(--moss);}
+  .bar.alt > div{background:var(--clay);}
+  .progress-row .pct{font-size:.78rem;font-weight:700;min-width:38px;text-align:right;}
+
+  h2.section{font-size:.95rem;font-weight:700;margin:1.6rem 0 .7rem;color:var(--ink);}
+  h2.section:first-child{margin-top:0;}
+
+  form.entry{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:1.4rem;}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.7rem;}
+  .field{display:flex;flex-direction:column;gap:.25rem;}
+  .field label{font-size:.72rem;font-weight:700;color:var(--muted);}
+  .field input,.field select{
+    font-family:inherit;font-size:.85rem;
+    padding:.5rem .55rem;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--moss);outline-offset:0;}
+  .formrow-end{display:flex;justify-content:flex-end;margin-top:.8rem;}
+  button{
+    font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer;
+    border-radius:6px;border:1px solid var(--moss);background:var(--moss);color:#fff;
+    padding:.55rem 1.1rem;
+  }
+  button:hover{opacity:.92;}
+  button.secondary{background:#fff;color:var(--ink);border-color:var(--line);}
+  button.danger{background:#fff;color:var(--clay);border-color:var(--clay);}
+  button.tiny{padding:.3rem .55rem;font-size:.72rem;}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.82rem;}
+  thead th{
+    background:var(--ink);color:#f0efe7;text-align:left;font-size:.7rem;
+    text-transform:uppercase;letter-spacing:.3px;padding:.55rem .6rem;
+  }
+  tbody td{padding:.55rem .6rem;border-top:1px solid var(--line);vertical-align:middle;}
+  tbody tr:hover{background:#faf9f4;}
+  .badge{display:inline-block;padding:.18rem .55rem;border-radius:20px;font-size:.7rem;font-weight:700;}
+  .badge.paye{background:var(--moss-light);color:var(--moss);}
+  .badge.promesse{background:var(--amber-light);color:var(--amber);}
+  .badge.relance{background:var(--amber-light);color:var(--amber);}
+  .badge.refus{background:var(--clay-light);color:var(--clay);}
+  .badge.injoignable{background:#eee;color:var(--muted);}
+  .tablewrap{overflow-x:auto;}
+  .empty{padding:2rem 1rem;text-align:center;color:var(--muted);font-size:.85rem;}
+
+  .plan-step{display:flex;gap:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;margin-bottom:.6rem;align-items:flex-start;}
+  .plan-step .time{font-weight:700;font-size:.82rem;color:var(--moss);min-width:108px;}
+  .plan-step .desc{font-size:.85rem;flex:1;}
+  .plan-step .target{font-size:.74rem;color:var(--muted);}
+
+  .filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem;align-items:center;}
+  .filters select,.filters input{
+    font-family:inherit;font-size:.8rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);
+  }
+  .small-muted{font-size:.74rem;color:var(--muted);}
+  .save-msg{font-size:.75rem;color:var(--moss);font-weight:700;height:1rem;}
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>Suivi recouvrement</h1>
+      <div class="sub">Agent M'balika</div>
+    </div>
+    <div class="sub" id="todayLabel"></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="dash">Tableau de bord</div>
+    <div class="tab" data-tab="log">Saisie du jour</div>
+    <div class="tab" data-tab="plan">Planning</div>
+    <div class="tab" data-tab="settings">Objectifs</div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="view active" id="view-dash">
+      <h2 class="section">Aujourd'hui</h2>
+      <div class="cards">
+        <div class="card"><div class="lbl">Contacts</div><div class="val" id="dContacts">0</div></div>
+        <div class="card" id="cardPaiements"><div class="lbl">Paiements</div><div class="val" id="dPaiements">0</div></div>
+        <div class="card"><div class="lbl">Encaissé (Ar)</div><div class="val" id="dMontant">0</div></div>
+        <div class="card"><div class="lbl">Taux conversion</div><div class="val" id="dTaux">0%</div></div>
+      </div>
+
+      <div class="progress-row">
+        <div class="barlabel">Contacts</div>
+        <div class="bar"><div id="barContacts" style="width:0%"></div></div>
+        <div class="pct" id="pctContacts">0%</div>
+      </div>
+      <div class="progress-row">
+        <div class="barlabel">Paiements</div>
+        <div class="bar alt"><div id="barPaiements" style="width:0%"></div></div>
+        <div class="pct" id="pctPaiements">0%</div>
+      </div>
+
+      <h2 class="section">Cette semaine</h2>
+      <div class="cards">
+        <div class="card"><div class="lbl">Paiements</div><div class="val" id="wPaiements">0</div></div>
+        <div class="card"><div class="lbl">Encaissé (Ar)</div><div class="val" id="wMontant">0</div></div>
+        <div class="card"><div class="lbl">Contacts</div><div class="val" id="wContacts">0</div></div>
+      </div>
+
+      <h2 class="section">A relancer</h2>
+      <div class="tablewrap">
+        <table id="relanceTable">
+          <thead><tr><th>Nom et prénom</th><th>Statut</th><th>Action</th><th>Heure</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="view" id="view-log">
+      <h2 class="section">Ajouter un contact</h2>
+      <form class="entry" id="entryForm">
+        <div class="grid2">
+          <div class="field"><label>Référence</label><input type="text" id="fRef" placeholder="REF-0001"></div>
+          <div class="field"><label>Nom et prénom</label><input type="text" id="fNom" required></div>
+          <div class="field"><label>Montant (Ar)</label><input type="number" id="fMontant" min="0"></div>
+          <div class="field"><label>Statut</label>
+            <select id="fStatut">
+              <option>Promesse</option><option>Payé</option><option>Injoignable</option><option>Absent</option>
+            </select>
+          </div>
+          <div class="field"><label>Action</label>
+            <select id="fType">
+              <option>Appel</option><option>Visite</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1 / -1;"><label>Commentaires</label><input type="text" id="fComment"></div>
+        </div>
+        <div class="formrow-end">
+          <span class="save-msg" id="saveMsg"></span>
+          <button type="submit" style="margin-left:.6rem;">Enregistrer</button>
+        </div>
+      </form>
+
+      <h2 class="section">Historique</h2>
+      <div class="filters">
+        <select id="filterDate">
+          <option value="today">Aujourd'hui</option>
+          <option value="week">Cette semaine</option>
+          <option value="all">Tout</option>
+        </select>
+        <select id="filterStatut">
+          <option value="">Tous statuts</option>
+          <option>Payé</option><option>Promesse</option><option>Injoignable</option><option>Absent</option>
+        </select>
+        <span class="small-muted" id="countLabel"></span>
+      </div>
+      <div class="tablewrap">
+        <table id="logTable">
+          <thead><tr><th>Date</th><th>Heure</th><th>Référence</th><th>Nom et prénom</th><th>Action</th><th>Statut</th><th>Montant</th><th>Commentaires</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="view" id="view-plan">
+      <h2 class="section">Journée type (8h - 16h)</h2>
+      <div class="plan-step"><div class="time">8h00 - 8h30</div><div class="desc">Préparation : trier les dossiers par priorité (promesses, bons payeurs, puis cas difficiles)<div class="target">Liste du jour prête</div></div></div>
+      <div class="plan-step"><div class="time">8h30 - 11h00</div><div class="desc">Bloc principal d'appels / visites<div class="target">15 à 18 contacts</div></div></div>
+      <div class="plan-step"><div class="time">11h00 - 11h15</div><div class="desc">Pause courte + bilan rapide<div class="target">Noter les résultats</div></div></div>
+      <div class="plan-step"><div class="time">11h15 - 13h00</div><div class="desc">Deuxième bloc + relance des promesses du matin<div class="target">10 à 12 contacts</div></div></div>
+      <div class="plan-step"><div class="time">13h00 - 13h45</div><div class="desc">Pause déjeuner<div class="target">-</div></div></div>
+      <div class="plan-step"><div class="time">13h45 - 15h30</div><div class="desc">Troisième bloc : dossiers difficiles + relances<div class="target">Reste des contacts</div></div></div>
+      <div class="plan-step"><div class="time">15h30 - 16h00</div><div class="desc">Bilan du jour + préparation du lendemain<div class="target">Mise à jour du fichier</div></div></div>
+    </div>
+
+    <div class="view" id="view-settings">
+      <h2 class="section">Objectifs</h2>
+      <form class="entry" id="settingsForm">
+        <div class="grid2">
+          <div class="field"><label>Contacts / jour</label><input type="number" id="gContacts" min="1"></div>
+          <div class="field"><label>Paiements / jour</label><input type="number" id="gPaiements" min="1"></div>
+          <div class="field"><label>Montant minimum / paiement (Ar)</label><input type="number" id="gMontant" min="0"></div>
+        </div>
+        <div class="formrow-end">
+          <span class="save-msg" id="saveMsgSettings"></span>
+          <button type="submit" style="margin-left:.6rem;">Enregistrer</button>
+        </div>
+      </form>
+      <p class="small-muted">Ces objectifs servent de référence pour les barres de progression du tableau de bord.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const STORAGE_ENTRIES = 'recouvrement:entries';
+const STORAGE_GOALS = 'recouvrement:goals';
+let entries = [];
+let goals = { contacts: 30, paiements: 10, montant: 5000 };
+
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmt(n){ return Math.round(n||0).toLocaleString('fr-FR'); }
+function nextRef(){
+  const n = entries.length + 1;
+  return 'REF-' + String(n).padStart(4,'0');
+}
+function statusClass(s){
+  if(s==='Payé') return 'paye';
+  if(s==='Promesse') return 'promesse';
+  if(s==='Absent') return 'relance';
+  return 'injoignable';
+}
+function startOfWeek(dateStr){
+  const d = new Date(dateStr+'T00:00:00');
+  const day = d.getDay() === 0 ? 7 : d.getDay();
+  d.setDate(d.getDate() - day + 1);
+  return d;
+}
+function isThisWeek(dateStr){
+  const d = new Date(dateStr+'T00:00:00');
+  const today = new Date(todayISO()+'T00:00:00');
+  const start = startOfWeek(todayISO());
+  const end = new Date(start); end.setDate(start.getDate()+6);
+  return d >= start && d <= end;
+}
+
+async function loadData(){
+  try{
+    const r = await window.storage.get(STORAGE_ENTRIES, false);
+    entries = r && r.value ? JSON.parse(r.value) : [];
+  }catch(e){ entries = []; }
+  try{
+    const r2 = await window.storage.get(STORAGE_GOALS, false);
+    if(r2 && r2.value) goals = JSON.parse(r2.value);
+  }catch(e){}
+  document.getElementById('gContacts').value = goals.contacts;
+  document.getElementById('gPaiements').value = goals.paiements;
+  document.getElementById('gMontant').value = goals.montant;
+  document.getElementById('fRef').value = nextRef();
+  renderAll();
+}
+
+async function saveEntries(){
+  try{ await window.storage.set(STORAGE_ENTRIES, JSON.stringify(entries), false); }catch(e){}
+}
+async function saveGoals(){
+  try{ await window.storage.set(STORAGE_GOALS, JSON.stringify(goals), false); }catch(e){}
+}
+
+function renderAll(){
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  renderDashboard();
+  renderLog();
+}
+
+function renderDashboard(){
+  const today = todayISO();
+  const todays = entries.filter(e => e.date === today);
+  const contacts = todays.length;
+  const paiements = todays.filter(e => e.statut === 'Payé').length;
+  const montant = todays.filter(e => e.statut === 'Payé').reduce((s,e)=>s+(Number(e.montant)||0),0);
+  const taux = contacts ? Math.round((paiements/contacts)*100) : 0;
+
+  document.getElementById('dContacts').textContent = contacts;
+  document.getElementById('dPaiements').textContent = paiements;
+  document.getElementById('dMontant').textContent = fmt(montant);
+  document.getElementById('dTaux').textContent = taux + '%';
+
+  document.getElementById('cardPaiements').className = 'card' + (paiements >= goals.paiements ? ' good' : (contacts >= goals.contacts ? ' warn' : ''));
+
+  const pctC = Math.min(100, Math.round((contacts/Math.max(1,goals.contacts))*100));
+  const pctP = Math.min(100, Math.round((paiements/Math.max(1,goals.paiements))*100));
+  document.getElementById('barContacts').style.width = pctC+'%';
+  document.getElementById('pctContacts').textContent = pctC+'%';
+  document.getElementById('barPaiements').style.width = pctP+'%';
+  document.getElementById('pctPaiements').textContent = pctP+'%';
+
+  const weekEntries = entries.filter(e => isThisWeek(e.date));
+  const wPaiements = weekEntries.filter(e => e.statut === 'Payé').length;
+  const wMontant = weekEntries.filter(e => e.statut === 'Payé').reduce((s,e)=>s+(Number(e.montant)||0),0);
+  document.getElementById('wPaiements').textContent = wPaiements;
+  document.getElementById('wMontant').textContent = fmt(wMontant);
+  document.getElementById('wContacts').textContent = weekEntries.length;
+
+  const relances = entries
+    .filter(e => e.statut === 'Promesse' || e.statut === 'Absent')
+    .sort((a,b)=> (b.date+(b.heure||'')).localeCompare(a.date+(a.heure||'')));
+  const tbody = document.querySelector('#relanceTable tbody');
+  tbody.innerHTML = '';
+  if(relances.length === 0){
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">Aucune relance en attente</td></tr>';
+  } else {
+    relances.slice(0,15).forEach(e=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${e.nom}</td><td><span class="badge ${statusClass(e.statut)}">${e.statut}</span></td><td>${e.type}</td><td>${e.heure || '-'}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+function renderLog(){
+  const dateFilter = document.getElementById('filterDate').value;
+  const statutFilter = document.getElementById('filterStatut').value;
+  let list = entries.slice().sort((a,b)=> (b.date+b.id).localeCompare(a.date+a.id));
+  if(dateFilter === 'today') list = list.filter(e => e.date === todayISO());
+  else if(dateFilter === 'week') list = list.filter(e => isThisWeek(e.date));
+  if(statutFilter) list = list.filter(e => e.statut === statutFilter);
+
+  document.getElementById('countLabel').textContent = list.length + ' entrée(s)';
+  const tbody = document.querySelector('#logTable tbody');
+  tbody.innerHTML = '';
+  if(list.length === 0){
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Aucune entrée pour ce filtre.</td></tr>';
+    return;
+  }
+  list.forEach(e=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${new Date(e.date+'T00:00:00').toLocaleDateString('fr-FR')}</td>
+      <td>${e.heure || '-'}</td>
+      <td>${e.ref || '-'}</td>
+      <td>${e.nom}</td>
+      <td>${e.type}</td>
+      <td><span class="badge ${statusClass(e.statut)}">${e.statut}</span></td>
+      <td>${e.montant ? fmt(e.montant) : '-'}</td>
+      <td>${e.comment || '-'}</td>
+      <td><button type="button" class="secondary tiny" data-del="${e.id}">Suppr.</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      entries = entries.filter(e => e.id !== btn.dataset.del);
+      await saveEntries();
+      renderAll();
+    });
+  });
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('entryForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const nom = document.getElementById('fNom').value.trim();
+  if(!nom) return;
+  const now = new Date();
+  const entry = {
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    date: todayISO(),
+    heure: String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),
+    ref: document.getElementById('fRef').value.trim() || nextRef(),
+    nom,
+    montant: document.getElementById('fMontant').value,
+    statut: document.getElementById('fStatut').value,
+    type: document.getElementById('fType').value,
+    comment: document.getElementById('fComment').value.trim()
+  };
+  entries.push(entry);
+  await saveEntries();
+  document.getElementById('entryForm').reset();
+  document.getElementById('fType').value = 'Appel';
+  document.getElementById('fStatut').value = 'Promesse';
+  document.getElementById('fRef').value = nextRef();
+  const msg = document.getElementById('saveMsg');
+  msg.textContent = 'Enregistré';
+  setTimeout(()=>{ msg.textContent=''; }, 2000);
+  renderAll();
+});
+
+document.getElementById('settingsForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  goals = {
+    contacts: Number(document.getElementById('gContacts').value) || 30,
+    paiements: Number(document.getElementById('gPaiements').value) || 10,
+    montant: Number(document.getElementById('gMontant').value) || 5000
+  };
+  await saveGoals();
+  const msg = document.getElementById('saveMsgSettings');
+  msg.textContent = 'Enregistré';
+  setTimeout(()=>{ msg.textContent=''; }, 2000);
+  renderDashboard();
+});
+
+document.getElementById('filterDate').addEventListener('change', renderLog);
+document.getElementById('filterStatut').addEventListener('change', renderLog);
+
+loadData();
+</script>
